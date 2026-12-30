@@ -39,6 +39,10 @@ class Show:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any], where: str) -> "Show":
+        if not isinstance(d, dict):
+            raise ValueError(
+                f"config: {where} must have 'name' and 'feed_url' keys (got {d!r})"
+            )
         name = d.get("name")
         feed_url = d.get("feed_url")
         if not name:
@@ -47,7 +51,13 @@ class Show:
             raise ValueError(f"config: {where} ('{name}') missing 'feed_url'")
         apple_id = d.get("apple_id")
         if apple_id is not None:
-            apple_id = int(apple_id)
+            try:
+                apple_id = int(apple_id)
+            except (TypeError, ValueError):
+                raise ValueError(
+                    f"config: {where} ('{name}') apple_id must be the number "
+                    f"after 'id' in the Apple Podcasts URL (got {apple_id!r})"
+                ) from None
         yt_id = d.get("youtube_channel_id")
         yt_handle = d.get("youtube_handle")
         if yt_handle not in (None, "") and not isinstance(yt_handle, str):
@@ -99,10 +109,18 @@ class BenchmarkConfig:
 def _load_yaml(text: str) -> dict[str, Any]:
     try:
         import yaml  # type: ignore
-
-        return yaml.safe_load(text) or {}
     except ImportError:
         return _mini_yaml(text)
+    try:
+        return yaml.safe_load(text) or {}
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" on line {mark.line + 1}" if mark else ""
+        problem = getattr(exc, "problem", None) or "could not be parsed"
+        raise ValueError(
+            f"config: invalid YAML{where}: {problem} "
+            "(quote any value that contains ': ')"
+        ) from None
 
 
 def _coerce_scalar(value: str) -> Any:

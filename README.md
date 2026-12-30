@@ -31,7 +31,7 @@ The benchmark compares public signals that anyone can check: what a show's feed,
 All of these come from public sources. None of them are estimated or invented.
 
 - Catalog depth: total episode count (Apple `trackCount`, falling back to Podcast Index `episodeCount`).
-- Publishing cadence: episodes per month over the trailing six months, computed from the live RSS feed. Future-dated items are excluded (and warned about), and feeds whose oldest item falls inside the window are flagged as possibly truncated and left out of the cadence ranking.
+- Publishing cadence: episodes per month over the trailing six months, computed from the live RSS feed. Future-dated items, and items with a missing or unreadable date, are excluded (and warned about), and feeds whose oldest item falls inside the window are flagged as possibly truncated and left out of the cadence ranking.
 - Average episode duration: mean minutes across episodes that report a duration in the feed.
 - Transcript availability: percent of in-feed episodes that carry a `podcast:transcript` tag (any of the namespace URI variants seen in the wild).
 - Feed hygiene: a four-point checklist read from the RSS channel: artwork (`itunes:image` or `image`), at least one `itunes:category`, a `podcast:funding` tag, and `podcast:locked` with the value `yes`. N/A when the feed could not be fetched or parsed.
@@ -42,6 +42,8 @@ All of these come from public sources. None of them are estimated or invented.
 ### What gets ranked
 
 The report ranks catalog depth, publishing cadence, transcript availability, feed hygiene, Apple rating count, and YouTube channel views. Average duration, days since last episode, and YouTube subscribers appear in the overview table but are not ranked. YouTube views are ranked only among shows with a configured channel; the others are listed as not configured.
+
+Shows with the same value share a rank, marked `=` in the tables and "joint" in the findings.
 
 A show with no value for a metric is listed as excluded from that ranking. A cadence computed from a possibly truncated feed is shown in the overview with `*` and excluded from the cadence ranking. When no show has data for a metric, as with Apple ratings today, the ranking is omitted and the report says so.
 
@@ -201,7 +203,7 @@ From a clone with the `dev` extra installed (see [Install](#install)):
 python -m pytest
 ```
 
-Tests mock all network access. They cover cadence and duration computation from a fixture feed, ranking with N/A handling, config parsing, and an end-to-end report build.
+Tests mock all network access. They cover cadence and duration computation from a fixture feed, ranking with ties and N/A handling, config parsing, and an end-to-end report build. One test re-renders `example-output/benchmark.json` and fails if the committed `report.md` no longer matches, so after changing the report run `podcast-benchmark --from-json example-output/benchmark.json -o example-output` and commit the result.
 
 ## Contributing
 

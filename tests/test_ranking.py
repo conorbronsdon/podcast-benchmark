@@ -1,6 +1,6 @@
 """Unit tests for ranking with N/A handling."""
 
-from podcast_benchmark.ranking import rank_by
+from podcast_benchmark.ranking import rank_by, tied_ranks
 
 
 def _show(name, value):
@@ -31,3 +31,13 @@ def test_all_none_yields_empty_ranking():
     result = rank_by(shows, lambda s: s["metrics"]["x"])
     assert result["ranked"] == []
     assert result["excluded"] == ["A", "B"]
+
+
+def test_equal_values_share_a_rank_and_the_next_rank_skips():
+    ranked = [("A", 3), ("B", 3), ("C", 2), ("D", 1), ("E", 1)]
+    assert tied_ranks(ranked) == [(1, 1), (1, 1), (3, 0), (4, 1), (4, 1)]
+
+
+def test_distinct_values_rank_in_order():
+    assert tied_ranks([("A", 3), ("B", 2)]) == [(1, 0), (2, 0)]
+    assert tied_ranks([]) == []

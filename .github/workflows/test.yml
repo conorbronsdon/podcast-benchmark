@@ -1,0 +1,39 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # One cell's setup failure must not cancel the others' test results.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      # The config loader uses PyYAML when it is installed and a small built-in
+      # parser when it is not, so the suite runs once each way.
+      - name: Test with the built-in config parser
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest
+      - name: Test with PyYAML
+        run: |
+          python -m pip install -e ".[dev,yaml]"
+          python -m pytest
+      - name: Smoke-test the CLI
+        run: podcast-benchmark --from-json example-output/benchmark.json -o smoke-output

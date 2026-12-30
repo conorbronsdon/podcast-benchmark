@@ -11,7 +11,7 @@ import requests
 from . import __version__
 from .config import BenchmarkConfig, Show
 from . import metrics as M
-from .ranking import rank_by
+from .ranking import rank_by, tied_ranks
 from .sources import fetch_apple, fetch_podcastindex, fetch_rss, fetch_youtube
 
 NA = "N/A"
@@ -71,6 +71,13 @@ def collect_show(
         warnings.append(
             f"[{show.name}] rss: {cadence['future_dated']} future-dated "
             "episode(s) excluded from cadence window and recency"
+        )
+    undated = M.undated_episodes(rss)
+    if undated:
+        warnings.append(
+            f"[{show.name}] rss: {undated} of {len(rss['episodes'])} episode(s) "
+            "have a missing or unreadable pubDate and are excluded, so cadence may "
+            "read too low and days since last episode too high"
         )
 
     computed = {
@@ -178,6 +185,12 @@ def _fmt(value: Any) -> str:
     return str(value)
 
 
+def _cell(text: str) -> str:
+    """Text for one table cell. Show names often contain a pipe ("Show | Topic"),
+    which would otherwise start a new column."""
+    return " ".join(text.replace("|", "\\|").split())
+
+
 def _metric(show: dict, key: str) -> Any:
     return show["metrics"].get(key)
 
@@ -214,9 +227,11 @@ def _ranking_block(
         return lines
     lines.append("| Rank | Show | Value |")
     lines.append("| ---- | ---- | ----- |")
-    for i, (name, value) in enumerate(ranked["ranked"], start=1):
+    entries = ranked["ranked"]
+    for (name, value), (rank, ties) in zip(entries, tied_ranks(entries)):
         mark = " (subject)" if name == subject_name else ""
-        lines.append(f"| {i} | {name}{mark} | {value}{unit} |")
+        rank_cell = f"{rank}=" if ties else str(rank)
+        lines.append(f"| {rank_cell} | {_cell(name)}{mark} | {value}{unit} |")
     lines.append("")
     if truncated_names:
         lines.append(
@@ -278,7 +293,7 @@ def render_markdown(doc: dict[str, Any]) -> str:
         rating = m["apple_rating_count"]
         rating_cell = NA if rating is None else f"{rating} ({_fmt(m['apple_avg_rating'])})"
         hygiene_cell = NA if m["hygiene_score"] is None else f"{m['hygiene_score']}/4"
-        name = s["name"] + (" (subject)" if s["name"] == subject_name else "")
+        name = _cell(s["name"]) + (" (subject)" if s["name"] == subject_name else "")
         row = [
             name,
             _fmt(m["catalog_episodes"]),
@@ -314,6 +329,8 @@ def render_markdown(doc: dict[str, Any]) -> str:
 
     # Rankings.
     out.append("## Rankings")
+    out.append("")
+    out.append("Shows with the same value share a rank, marked `=`.")
     out.append("")
 
     out.extend(
@@ -434,12 +451,14 @@ def _findings(doc: dict[str, Any]) -> list[str]:
 
     sm = subject["metrics"]
 
-    def rank_of(metric_value_fn) -> tuple[int, int] | None:
+    def rank_of(metric_value_fn) -> tuple[str, int] | None:
+        """The subject's rank ("3", or "joint 3" when tied) and how many shows ranked."""
         ranked = rank_by(shows, metric_value_fn)["ranked"]
         names = [n for n, _ in ranked]
         if subject_name not in names:
             return None
-        return names.index(subject_name) + 1, len(names)
+        rank, ties = tied_ranks(ranked)[names.index(subject_name)]
+        return f"joint {rank}" if ties else str(rank), len(names)
 
     # Catalog depth.
     r = rank_of(lambda s: s["metrics"]["catalog_episodes"])

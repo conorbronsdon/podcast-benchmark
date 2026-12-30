@@ -21,6 +21,8 @@ This report benchmarks PUBLIC signals only: catalog depth, publishing cadence, e
 
 ## Rankings
 
+Shows with the same value share a rank, marked `=`.
+
 ### Catalog depth (episodes)
 
 | Rank | Show | Value |
@@ -54,24 +56,24 @@ This report benchmarks PUBLIC signals only: catalog depth, publishing cadence, e
 | 1 | Chain of Thought (subject) | 98.4% |
 | 2 | AI Engineering Podcast | 93.7% |
 | 3 | Practical AI | 15.2% |
-| 4 | Latent Space | 0.0% |
-| 5 | The TWIML AI Podcast | 0.0% |
-| 6 | Gradient Dissent | 0.0% |
-| 7 | No Priors | 0.0% |
-| 8 | The Cognitive Revolution | 0.0% |
+| 4= | Latent Space | 0.0% |
+| 4= | The TWIML AI Podcast | 0.0% |
+| 4= | Gradient Dissent | 0.0% |
+| 4= | No Priors | 0.0% |
+| 4= | The Cognitive Revolution | 0.0% |
 
 ### Feed hygiene
 
 | Rank | Show | Value |
 | ---- | ---- | ----- |
-| 1 | Chain of Thought (subject) | 3/4 |
-| 2 | AI Engineering Podcast | 3/4 |
-| 3 | Latent Space | 2/4 |
-| 4 | Practical AI | 2/4 |
-| 5 | The TWIML AI Podcast | 2/4 |
-| 6 | Gradient Dissent | 2/4 |
-| 7 | No Priors | 2/4 |
-| 8 | The Cognitive Revolution | 2/4 |
+| 1= | Chain of Thought (subject) | 3/4 |
+| 1= | AI Engineering Podcast | 3/4 |
+| 3= | Latent Space | 2/4 |
+| 3= | Practical AI | 2/4 |
+| 3= | The TWIML AI Podcast | 2/4 |
+| 3= | Gradient Dissent | 2/4 |
+| 3= | No Priors | 2/4 |
+| 3= | The Cognitive Revolution | 2/4 |
 
 ### Apple ratings count
 
@@ -82,7 +84,7 @@ No show had data for this metric. Ranking omitted.
 - Catalog depth: 62 episodes, ranked 8 of 8 shows with data.
 - Publishing cadence: 2.62 episodes/month over the trailing 6 months, ranked 5 of 8 shows with non-truncated feed windows.
 - Transcript availability: 98.4% of in-feed episodes, ranked 1 of 8.
-- Feed hygiene: 3/4 signals present (artwork, categories, locked_tag; missing: funding_tag), ranked 1 of 8.
+- Feed hygiene: 3/4 signals present (artwork, categories, locked_tag; missing: funding_tag), ranked joint 1 of 8.
 - Average episode duration in the feed window: 45.4 minutes.
 - Days since last episode: 7.
 - Apple ratings: N/A for all shows (Apple's public API does not expose ratings counts).
