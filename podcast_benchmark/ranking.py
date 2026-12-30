@@ -36,3 +36,14 @@ def rank_by(
 
     rankable.sort(key=lambda t: t[1], reverse=higher_is_better)
     return {"ranked": rankable, "excluded": excluded}
+
+
+def tied_ranks(ranked: list[tuple[str, Any]]) -> list[tuple[int, int]]:
+    """(rank, how many other shows share it) for each entry of ``ranked``.
+
+    Equal values share a rank and the next rank skips (1, 1, 3). Numbering by
+    position instead would break ties by config order, which lists the subject
+    first and so would always favor it.
+    """
+    values = [value for _, value in ranked]
+    return [(values.index(v) + 1, values.count(v) - 1) for v in values]

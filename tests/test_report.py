@@ -155,3 +155,53 @@ def test_report_regenerates_from_cached_json(tmp_path):
     original = Path(md_path).read_text(encoding="utf-8")
     regenerated = (second / "report.md").read_text(encoding="utf-8")
     assert regenerated == original
+
+
+def _doc_with_names(subject, peer):
+    cfg = parse_config(CONFIG)
+    cfg.subject.name = subject
+    cfg.peers[0].name = peer
+    return build_benchmark(cfg, pi_key="k", pi_secret="s", session=FakeSession())
+
+
+def test_tied_shows_share_a_rank_in_the_table_and_the_findings():
+    """Both shows read the same feed, so the subject must not outrank the peer
+    just because the config lists it first."""
+    md = render_markdown(_doc_with_names("Subject Show", "Peer"))
+    hygiene = md.split("### Feed hygiene")[1].split("###")[0]
+    assert "| 1= | Subject Show (subject) | 4/4 |" in hygiene
+    assert "| 1= | Peer | 4/4 |" in hygiene
+    assert "missing: none), ranked joint 1 of 2." in md
+    # Not a tie: catalog depth differs (42 against 40).
+    assert "Catalog depth: 42 episodes, ranked 1 of 2 shows with data." in md
+
+
+def test_pipe_in_a_show_name_does_not_add_a_table_column():
+    md = render_markdown(_doc_with_names("Subject | AI Agents", "Peer"))
+    rows = [line for line in md.splitlines() if line.startswith("| ") and "AI Agents" in line]
+    assert rows
+    for row in rows:
+        assert "Subject \\| AI Agents (subject)" in row
+    overview = md.split("## Overview")[1].split("`*`")[0].strip().splitlines()
+    assert len({line.replace("\\|", "").count("|") for line in overview}) == 1
+
+
+def test_unreadable_pubdates_are_warned_about():
+    class BadDates(FakeSession):
+        def get(self, url, **kwargs):
+            if "example.com" in url:
+                return FakeResp(content=FIXTURE.replace(b"Mon, 01 Jun 2026 10:00:00 +0000", b"last week"))
+            return super().get(url, **kwargs)
+
+    doc = build_benchmark(parse_config(CONFIG), session=BadDates())
+    hits = [w for w in doc["warnings"] if "unreadable pubDate" in w]
+    assert len(hits) == 2
+    assert hits[0].startswith("[Subject Show] rss: 1 of 5 episode(s)")
+    clean = build_benchmark(parse_config(CONFIG), session=FakeSession())
+    assert not [w for w in clean["warnings"] if "pubDate" in w]
+
+
+def test_committed_example_report_matches_the_renderer():
+    example = Path(__file__).parents[1] / "example-output"
+    doc = json.loads((example / "benchmark.json").read_text(encoding="utf-8"))
+    assert render_markdown(doc) == (example / "report.md").read_text(encoding="utf-8")

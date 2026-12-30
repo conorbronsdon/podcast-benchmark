@@ -403,13 +403,21 @@ def _parse_duration(text: str | None) -> int | None:
 
 
 def _parse_pubdate(text: str | None) -> datetime | None:
-    """Parse an RFC 2822 pubDate into an aware UTC datetime."""
+    """Parse a pubDate into an aware UTC datetime.
+
+    RSS requires RFC 2822 dates. Some feeds publish ISO 8601 instead, which is
+    unambiguous, so it is read too. Anything else is None.
+    """
     if not text:
         return None
     from email.utils import parsedate_to_datetime
 
+    text = text.strip()
     try:
-        dt = parsedate_to_datetime(text.strip())
+        if re.match(r"\d{4}-\d{2}-\d{2}", text):
+            dt = datetime.fromisoformat(text)
+        else:
+            dt = parsedate_to_datetime(text)
     except (TypeError, ValueError):
         return None
     if dt is None:

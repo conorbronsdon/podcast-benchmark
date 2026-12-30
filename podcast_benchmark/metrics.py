@@ -78,6 +78,16 @@ def cadence_per_month(
     }
 
 
+def undated_episodes(rss_data: dict[str, Any]) -> int:
+    """Episodes whose pubDate is missing or unreadable.
+
+    They can't be placed in time, so cadence and recency leave them out. The
+    count lets callers warn that those numbers may be off.
+    """
+    eps = rss_data.get("episodes", [])
+    return len(eps) - len(episode_pubdates(rss_data))
+
+
 def average_duration_min(rss_data: dict[str, Any]) -> float | None:
     """Mean episode duration in minutes over episodes that report a duration."""
     durs = [

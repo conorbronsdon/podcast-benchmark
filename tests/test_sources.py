@@ -2,7 +2,7 @@
 
 import pytest
 
-from podcast_benchmark.sources import _parse_duration, parse_rss_bytes
+from podcast_benchmark.sources import _parse_duration, _parse_pubdate, parse_rss_bytes
 
 
 # --------------------------------------------------------------------------- #
@@ -126,3 +126,23 @@ def test_nan_duration_is_na_not_a_feed_failure():
 def test_no_channel_raises():
     with pytest.raises(ValueError):
         parse_rss_bytes(b"<rss version='2.0'></rss>")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Sun, 20 Dec 2026 10:00:00 GMT", "2026-12-20T10:00:00+00:00"),
+        ("Sun, 20 Dec 2026 10:00:00 -0800", "2026-12-20T18:00:00+00:00"),
+        # ISO 8601 breaks the RSS spec but some feeds send it.
+        ("2026-12-20T10:00:00Z", "2026-12-20T10:00:00+00:00"),
+        (" 2026-12-20T10:00:00-08:00 ", "2026-12-20T18:00:00+00:00"),
+        ("2026-12-20", "2026-12-20T00:00:00+00:00"),
+    ],
+)
+def test_parse_pubdate(text, expected):
+    assert _parse_pubdate(text).isoformat() == expected
+
+
+@pytest.mark.parametrize("text", [None, "", "yesterday", "20/12/2026", "2026-13-40"])
+def test_unreadable_pubdate_is_none(text):
+    assert _parse_pubdate(text) is None

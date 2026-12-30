@@ -51,3 +51,19 @@ def test_hash_in_url_is_not_a_comment():
     )
     cfg = parse_config(cfg_text)
     assert cfg.subject.feed_url == "https://example.com/feed.rss#fragment"
+
+
+def test_peer_that_is_not_a_mapping_is_a_config_error():
+    with pytest.raises(ValueError):
+        parse_config("subject:\n  name: A\n  feed_url: http://a\npeers:\n  - Latent Space\n")
+
+
+def test_non_numeric_apple_id_names_the_show_and_the_fix():
+    with pytest.raises(ValueError, match=r"subject \('A'\) apple_id must be the number"):
+        parse_config("subject:\n  name: A\n  feed_url: http://a\n  apple_id: id1776879655\n")
+
+
+def test_invalid_yaml_is_a_config_error_with_a_line_number():
+    pytest.importorskip("yaml")  # the built-in parser accepts this unquoted colon
+    with pytest.raises(ValueError, match="invalid YAML on line 2"):
+        parse_config("subject:\n  name: Show: The Sequel\n  feed_url: http://a\n")
