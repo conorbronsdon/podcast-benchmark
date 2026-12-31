@@ -219,6 +219,7 @@ Companion tools:
 - [apple-podcasts-mcp](https://github.com/conorbronsdon/apple-podcasts-mcp) *(paid Apple Podcasters Program membership required; not yet checked against a live Apple account)*: owner-side Apple Podcasts Reporter analytics.
 - [yt-analytics-mcp](https://github.com/conorbronsdon/yt-analytics-mcp) *(OAuth credential for a channel you own)*: owner-side YouTube Analytics, the private side of the YouTube columns here.
 - [podcastindex-mcp](https://github.com/conorbronsdon/podcastindex-mcp): the Podcast Index MCP server, the same API this tool uses to corroborate episode counts.
+- [recue](https://github.com/conorbronsdon/recue): fix chapter, transcript and show-note timestamps after an episode's audio changes.
 - [ai-tools-for-creators](https://github.com/conorbronsdon/ai-tools-for-creators): a curated list of AI skills and MCP servers for people who ship ideas for a living.
 
 More at [chainofthought.show](https://chainofthought.show/?utm_source=github&utm_medium=referral&utm_campaign=repo-readme&utm_content=podcast-benchmark) and on [X](https://x.com/ConorBronsdon).
